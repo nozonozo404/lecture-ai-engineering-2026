@@ -4,33 +4,74 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： + website_bucket_name        = (known after apply)
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
+```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+```
+
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-e6704147ef56e4f790807375e7"
+- STEP 4 の `cloudfront_distribution_id`：E1FR4L1WQXPGRF
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）： -H 'Content-Type: application/json' \
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）： --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+2026-12-06T14:12:56.924000+00:00 2026/12/06/[$LATEST]e0fc4a20c91543099b380e60c22853b8 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T14:12:57.673000+00:00 2026/12/06/[$LATEST]e0fc4a20c91543099b380e60c22853b8 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどのようなお手伝いが必要ですか？何か質問や話したいことがありましたら、お気軽に教えてくださいね。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 32, "totalTokens": 34, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T14:12:57.683000+00:00 2026/12/06/[$LATEST]e0fc4a20c91543099b380e60c22853b8 REPORT RequestId: da23f3ed-cd44-42ae-8af5-4523eed311d4    Duration: 2475.56 ms    Billed Duration: 2811 ms        Memory Size: 128 MB     Max Memory Used: 90 MB    Init Duration: 334.58 ms
 
 ```text
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
-```text
-
-```
-
-- 気づき・疑問：
+- 気づき・疑問：環境構築が思ったより簡単でびっくりしました。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- どこまで進んだか：基礎
+- やったこと：動作・公開範囲・構成・月別試算を確認する。
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：動作は、入力2トークンに対して、出力32トークンを生成している。公開範囲はアクセスが許可されいるアドレスのみ。構成は、Lambda,Bedrock,Nove Lite,S3。月別試算は、$0.156/月です。
+- AI ツールを使った箇所と、自分で確かめた範囲：月別の計算する箇所は、AIを利用しました。その他は自分でターミナルを確認しました。
+- 気づき・疑問：今回は、入力が「こんにちは」のみでしたが、文字数が大きくなったり複雑な問いになった場合に動作や月別試算がどのように変わるかが気になります。
 
 ### 実装 の記録
 
